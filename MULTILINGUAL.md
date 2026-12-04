@@ -8,7 +8,7 @@ with short `en`, `es`, `ja`, `uk` aliases. Shell overrides and the stack wrapper
 
 ## Container Manager flavor
 
-Select **Multilingual** (`user-multilingual`, version 3 or later) and let its
+Select **Multilingual** (`user-multilingual`, version 4 or later) and let its
 19 Demo Next RC applications finish syncing. On a new PC, allow the first
 Ukrainian TTS startup to download its model and voices. The dialogue model
 also needs a working connection to the configured LLM provider during the demo.
