@@ -7,6 +7,12 @@ services:
       file: docker-compose-domain-bridge.yaml
       service: domain-bridge
 
+  microphone-context-bridge:
+    extends:
+      file: docker-compose-domain-bridge.yaml
+      service: microphone-context-bridge
+    profiles: ["demo-microphone-management"]
+
   # Perception layer
   azure-kinect:
     extends:
@@ -186,13 +192,11 @@ services:
     extends:
       file: docker-compose-tts.yaml
       service: gpt-sovits
-    profiles: []
 
   cerevoice-api:
     extends:
       file: docker-compose-tts.yaml
       service: cerevoice-api
-    profiles: []
 
   tts-client:
     extends:
@@ -201,8 +205,10 @@ services:
     depends_on:
       gpt-sovits:
         condition: service_healthy
+        required: false
       cerevoice-api:
         condition: service_healthy
+        required: false
       action-args:
         condition: service_started
     profiles: []
