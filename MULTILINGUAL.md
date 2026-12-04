@@ -6,6 +6,15 @@ Spanish (`es-ES`), Japanese (`ja-JP`) and Ukrainian (`uk-UA`) are supported, alo
 with short `en`, `es`, `ja`, `uk` aliases. Shell overrides and the stack wrapper's
 `--language` argument take precedence. Stop services before changing language.
 
+## Container Manager flavor
+
+The **Multilingual** flavor (`user-multilingual`) carries all 19 applications
+from Demo Next RC v44. Recognition, LLM dialogue, behavior plugins and TTS
+start in Ukrainian. In the episode selector, use `MultilingualDemo_uk-UA.json`.
+The first TTS startup provisions its verified assets into a named Docker volume.
+Later starts use that cache offline. The standalone Compose deployment below
+also supports English, Spanish and Japanese.
+
 ## Images and preparation
 
 Compose selects `feature-multilingual` tags for the multilingual service images. The images include all
@@ -77,7 +86,7 @@ Run `python3 -m pytest tests`, `python3 scripts/test_multilingual.py` and
 `bash scripts/validate_compose.sh`. These check language precedence, registry image
 routing, localized scenario contracts and startup without source builds.
 
-Live Spanish conversation and Ukrainian multi-turn speech/ASR were tested on Haru.
+On the earlier multilingual deployment, live Spanish conversation and Ukrainian multi-turn speech/ASR were tested on Haru.
 Ukrainian richer mouth animation persisted through replies, clicks were absent,
 and all 19 sampled generated phrases used Cyrillic, including `Хонда`. The full
 21-minute scenario and Japanese live conversation have not been completed.

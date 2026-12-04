@@ -31,16 +31,16 @@ mkdir -p "$DATA_FOLDER/SoVITS_weights_mixed"
 
 # Voices data
 copy_with_tar "$IMAGE_TAG" \
-  /ros2_ws/src/strawberry_tts/configs \
+  /opt/ros/jazzy/workspace/install/share/strawberry_tts_ros/configs \
   "$DATA_FOLDER/configs"
 copy_with_tar "$IMAGE_TAG" \
-  /ros2_ws/src/strawberry_tts/ref_audio \
+  /opt/ros/jazzy/workspace/package_venv/lib/python3.12/site-packages/strawberry_tts/resources/ref_audio \
   "$DATA_FOLDER/ref_audio"
 copy_with_tar "$IMAGE_TAG" \
-  /ros2_ws/src/strawberry_tts/weight_refs_mixed.json \
+  /opt/ros/jazzy/workspace/package_venv/lib/python3.12/site-packages/strawberry_tts/resources/weights/weight_refs_mixed.json \
   "$DATA_FOLDER/"
 
-copy_with_tar "$IMAGE_TAG" /ros2_ws/src/strawberry_tts/voice_gestures "$DATA_FOLDER/voice_gestures"
+copy_with_tar "$IMAGE_TAG" /opt/ros/jazzy/workspace/package_venv/lib/python3.12/site-packages/strawberry_tts/resources/voice_gestures "$DATA_FOLDER/voice_gestures"
 
 # Ukrainian uses its own model cache instead of the GPT-SoVITS weights below.
 if [[ "$HARU_DEMO_LANGUAGE" == uk-UA ]]; then

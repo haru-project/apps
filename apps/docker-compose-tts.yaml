@@ -11,15 +11,15 @@ services:
       "/usr/local/bin/start-tts",
       "--model_ver", "mixed",
       "--weights_dir", "/tts",
-      "--json_path", "/ros2_ws/src/strawberry_tts/ref_audio/refs.json",
-      "--config_path", "/ros2_ws/src/strawberry_tts/src/strawberry_tts/configs/params.json",
+      "--json_path", "/opt/ros/jazzy/workspace/package_venv/lib/python3.12/site-packages/strawberry_tts/resources/ref_audio/refs.json",
+      "--config_path", "/opt/ros/jazzy/workspace/package_venv/lib/python3.12/site-packages/strawberry_tts/resources/configs/params.json",
       "--ref_dir", "/tts/ref_audio",
       "--max_syllable_dur", "250.0",
       "--sr", "32000",
       "--num_retries", "1",
       "--global_timeout", "4.0",
-      "--weights_json", "/ros2_ws/src/strawberry_tts/weight_refs_mixed.json",
-      "--voice_gesture_dir", "/ros2_ws/src/strawberry_tts/voice_gestures",
+      "--weights_json", "/opt/ros/jazzy/workspace/package_venv/lib/python3.12/site-packages/strawberry_tts/resources/weights/weight_refs_mixed.json",
+      "--voice_gesture_dir", "/opt/ros/jazzy/workspace/package_venv/lib/python3.12/site-packages/strawberry_tts/resources/voice_gestures",
       "--retry_mos_thresh", "2.7",
       "--fallback_mos_thresh", "1.5",
       "--silence_percentile", "50.0",
@@ -50,7 +50,7 @@ services:
         required: false
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "/ros2_ws/src/strawberry_tts/.venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8022/openapi.json', timeout=3)"]
+      test: ["CMD", "/opt/ros/jazzy/workspace/package_venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8022/openapi.json', timeout=3)"]
       start_period: 90s
       interval: 10s
       timeout: 5s
@@ -63,15 +63,15 @@ services:
       service: common-ros-gpu
     image: ${STRAWBERRY_TTS_IMAGE:-ghcr.io/haru-project/strawberry-tts:feature-multilingual}
     command:
-      - /ros2_ws/src/strawberry_tts/.venv/bin/python3
-      - /ros2_ws/install/strawberry_tts_ros/lib/strawberry_tts_ros/ros_client.py
+      - /opt/ros/jazzy/workspace/package_venv/bin/python3
+      - /opt/ros/jazzy/workspace/install/lib/strawberry_tts_ros/ros_client.py
       - --ros-args
       - -r
       - __node:=strawberry_tts_node
       - -p
       - default_language_code:=${HARU_DEMO_LANGUAGE:-en-US}
       - --params-file
-      - /ros2_ws/src/strawberry_tts/configs/strawberry_tts.yaml
+      - /opt/ros/jazzy/workspace/install/share/strawberry_tts_ros/configs/strawberry_tts.yaml
       - -r
       - /strawberry/action_tts/_action/send_goal:=/haru2/action_tts/_action/send_goal
       - -r
@@ -88,15 +88,15 @@ services:
       HARU_DEMO_LANGUAGE: ${HARU_DEMO_LANGUAGE:-en-US}
     env_file: ../envs/tts.env
     volumes:
-      - ../data/tts/configs:/ros2_ws/src/strawberry_tts/configs
-      - ../data/tts/ref_audio:/ros2_ws/src/strawberry_tts/ref_audio
-      - ../data/tts/weight_refs_mixed.json:/ros2_ws/src/strawberry_tts/weight_refs_mixed.json
+      - ../data/tts/configs:/opt/ros/jazzy/workspace/install/share/strawberry_tts_ros/configs
+      - ../data/tts/ref_audio:/opt/ros/jazzy/workspace/package_venv/lib/python3.12/site-packages/strawberry_tts/resources/ref_audio
+      - ../data/tts/weight_refs_mixed.json:/opt/ros/jazzy/workspace/package_venv/lib/python3.12/site-packages/strawberry_tts/resources/weights/weight_refs_mixed.json
     depends_on:
       tts-client:
         condition: service_healthy
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "bash -lc 'source /opt/ros/jazzy/setup.bash && source /ros2_ws/install/setup.bash && ros2 service list 2>/dev/null | grep -qx /strawberry/retrieve_tts_generation'"]
+      test: ["CMD-SHELL", "bash -lc 'source /opt/ros/jazzy/setup.bash && source /opt/ros/jazzy/workspace/install/setup.bash && ros2 service list 2>/dev/null | grep -qx /strawberry/retrieve_tts_generation'"]
       interval: 10s
       timeout: 8s
       retries: 6
@@ -108,7 +108,7 @@ services:
       file: compose.common.yaml
       service: common-ros
     image: ${STRAWBERRY_TTS_IMAGE:-ghcr.io/haru-project/strawberry-tts:feature-multilingual}
-    command: ["/bin/bash", "-c", "cd /ros2_ws/src/strawberry_tts/src/cerevoice && . .venv/bin/activate && python cerevoice_api_server.py"]
+    command: ["/bin/bash", "-c", "cd /opt/ros/jazzy/workspace/src/cerevoice && . .venv/bin/activate && python cerevoice_api_server.py"]
     environment:
       HARU_DEMO_LANGUAGE: ${HARU_DEMO_LANGUAGE:-en-US}
     env_file: ../envs/tts.env
