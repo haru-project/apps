@@ -8,7 +8,7 @@ with short `en`, `es`, `ja`, `uk` aliases. Shell overrides and the stack wrapper
 
 ## Container Manager flavor
 
-Select **Multilingual** (`user-multilingual`, version 2 or later) and let its
+Select **Multilingual** (`user-multilingual`, version 3 or later) and let its
 19 Demo Next RC applications finish syncing. On a new PC, allow the first
 Ukrainian TTS startup to download its model and voices. The dialogue model
 also needs a working connection to the configured LLM provider during the demo.
@@ -19,6 +19,13 @@ at its default. In this flavor the reasoner resolves the Runner's default
 `demo_food_hobby.json` to `MultilingualDemo_uk-UA.json`. If the PC has a
 saved `EPISODE_FILE` override for another scenario, clear it or select
 `MultilingualDemo_uk-UA.json` explicitly.
+
+With the system on, connect Haru, the Kinect and the Zoom H8. Before anyone
+presses **Run app**, Haru follows visible participants with its gaze and gives
+short, silent listening gestures or nods toward a speaker. Starting a scenario
+hands the robot to the Runner. After the scenario ends and the Runner releases
+the session, Haru wakes from the goodbye routine and returns to watching the
+room. **Container Manager → System Off** stops this behavior and the demo stack.
 
 Haru opens in Ukrainian, listens to the group and follows up in Ukrainian.
 Before class, use the classroom microphone to say «Я люблю вареники з вишнями»
