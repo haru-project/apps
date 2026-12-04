@@ -2,6 +2,7 @@
 from collections import deque
 import json
 import signal
+from pathlib import Path
 from threading import Event, Thread
 from time import monotonic
 from urllib.request import Request, urlopen
@@ -152,6 +153,7 @@ class RoomAttention(Node):
                     GoalStatus.STATUS_ACCEPTED, GoalStatus.STATUS_EXECUTING, GoalStatus.STATUS_CANCELING)
                     for s in msg.status_list)), retained)
         self.create_timer(.2, self.tick)
+        self.create_timer(5., lambda: Path('/tmp/room-attention.alive').touch())
 
     def busy(self, source, running):
         if running:
