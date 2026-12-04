@@ -59,15 +59,27 @@ def test_strawberry_services_use_multilingual_image(service: str) -> None:
     "service",
     ("bt-forest", "reasoner", "context-manager", "execute-task-scenario", "execute-task-test"),
 )
-def test_reasoner_services_use_multilingual_image(service: str) -> None:
+@pytest.mark.parametrize(
+    ("env_file", "expected_image"),
+    (
+        ("envs/reasoner.env", REASONER_IMAGE),
+        (
+            "envs/demo-microphone-management.env",
+            "ghcr.io/haru-project/haru-agent-reasoner:feature-perception-attention",
+        ),
+    ),
+)
+def test_reasoner_services_share_default_or_feature_image(
+    service: str, env_file: str, expected_image: str
+) -> None:
     assert (
         compose_image(
             "apps/docker-compose-reasoner.yaml",
-            "envs/reasoner.env",
+            env_file,
             service,
             profile="*",
         )
-        == REASONER_IMAGE
+        == expected_image
     )
 
 
