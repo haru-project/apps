@@ -8,12 +8,22 @@ with short `en`, `es`, `ja`, `uk` aliases. Shell overrides and the stack wrapper
 
 ## Container Manager flavor
 
-The **Multilingual** flavor (`user-multilingual`) carries all 19 applications
-from Demo Next RC v44. Recognition, LLM dialogue, behavior plugins and TTS
-start in Ukrainian. In the episode selector, use `MultilingualDemo_uk-UA.json`.
-The first TTS startup provisions its verified assets into a named Docker volume.
-Later starts use that cache offline. The standalone Compose deployment below
-also supports English, Spanish and Japanese.
+Select **Multilingual** (`user-multilingual`, version 2 or later) and let its
+19 Demo Next RC applications finish syncing. On a new PC, allow the first
+Ukrainian TTS startup to download its model and voices. The dialogue model
+also needs a working connection to the configured LLM provider during the demo.
+
+In Application Runner, select **School Demo → Run app** for a full start.
+In Classroom view, **Talk with Haru** starts the same app. Leave the episode
+at its default. In this flavor the reasoner resolves the Runner's default
+`demo_food_hobby.json` to `MultilingualDemo_uk-UA.json`. If the PC has a
+saved `EPISODE_FILE` override for another scenario, clear it or select
+`MultilingualDemo_uk-UA.json` explicitly.
+
+Haru opens in Ukrainian, listens to the group and follows up in Ukrainian.
+Before class, use the classroom microphone to say «Я люблю вареники з вишнями»
+during the food conversation and listen for Haru's follow-up on the robot speaker.
+The standalone Compose deployment also supports English, Spanish and Japanese.
 
 ## Images and preparation
 
