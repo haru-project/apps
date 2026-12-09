@@ -273,7 +273,8 @@ bash scripts/compose.sh all up --force-recreate -d
 The `domain-bridge` container is the only default bridge between the
 perception and robot/application domains. It mirrors selected low-bandwidth
 speech and belief outputs from domain `200` into the configured robot domain for
-robot-domain consumers. It runs in its own compose project and is started
+robot-domain consumers. It also sends robot TTS playback into perception for echo
+suppression. It runs in its own compose project and is started
 automatically by `scripts/compose.sh perception up`, `scripts/compose.sh speech
 up`; the all-in-one stack embeds the same bridge. Docker networking is unchanged.
 The Azure Kinect container mounts only USB devices by default; `/dev/snd` stays
@@ -285,7 +286,7 @@ reliable, volatile, keep-last depth 1 contract. No robot-domain QoS adapter is
 required.
 
 The bridge allowlist is tracked in `config/domain_bridge.yaml`.
-The topic bridge allowlist bridges only low-bandwidth topics:
+The allowlist includes these routes:
 
 - perception domain `200` -> robot domain `0`:
   `/perception/proc/speech/asr/status_array`,
@@ -301,9 +302,12 @@ The topic bridge allowlist bridges only low-bandwidth topics:
   `/perception/fusion/things`,
   `/perception/fusion/things/tf`,
   `/perception/fusion/environment`, and `/strawberry/people`
+- robot domain -> perception domain:
+  `/haru2/tts_status` and `/haru2/streamed_tts_audio`
 
-It does not bridge raw Kinect, image, depth, ffmpeg, zdepth, raw audio, speech
-services, belief services, or debug image topics. TF is bridged so
+The runtime image must include `haru2_core_msgs` for the two playback routes.
+Raw microphone audio, Kinect and other image streams, speech and belief services,
+and debug image topics stay in their source domains. TF is bridged so
 robot-domain `agent_reasoner` can resolve perception head frames for fusion
 gazing.
 
@@ -847,7 +851,7 @@ source envs/demo-microphone-management.env
 set +a
 ```
 
-Then use the normal `scripts/compose.sh` commands. The `demo-microphone-management` Compose profile adds `/haru_agent/attention_scope`, `/haru_agent/microphone_management`, and authoritative `/haru2/tts_status` from the configured robot domain to perception. Belief resolves person IDs and enforces interruption policy there. Microphone policies and effective speech control state stay local to perception; the reasoner receives accepted fused speech. Raw ASR status/results/revisions remain local for perception diagnostics and are not bridged into the robot domain. `HARU_ROBOT_ROS_DOMAIN_ID` and `HARU_PERCEPTION_ROS_DOMAIN_ID` control both directions. No raw audio or control services cross this bridge. Viz routes the standard reasoner settings service directly to the robot domain advertised in the retained management snapshot. Settings persist under `data/reasoner/state`.
+Then use the normal `scripts/compose.sh` commands. The standard bridge sends `/haru2/tts_status` and `/haru2/streamed_tts_audio` from the configured robot domain to perception for echo suppression. The `demo-microphone-management` Compose profile also sends `/haru_agent/attention_scope` and `/haru_agent/microphone_management` in that direction. Belief resolves person IDs and enforces interruption policy there. Microphone policies and effective speech control state stay local to perception; the reasoner receives accepted fused speech. Raw ASR status/results/revisions remain local for perception diagnostics and are not bridged into the robot domain. `HARU_ROBOT_ROS_DOMAIN_ID` and `HARU_PERCEPTION_ROS_DOMAIN_ID` control both directions. Raw microphone audio and control services stay in their source domains. Viz routes the standard reasoner settings service directly to the robot domain advertised in the retained management snapshot. Settings persist under `data/reasoner/state`.
 
 The feature setting also selects the mounted gaze-controller XML. It snapshots `GazeControllerSelectionId` before resolving an automatic closest-person target, then publishes `UUID:person_id` on `/haru_agent/selected_participant`. The reasoner rejects responses for an older selection. The selection contains stable belief person keys and survives microphone reassignment. Belief uses environment assignments to restrict known microphone inputs; missing or ambiguous mappings keep inputs available for identity discovery while belief still filters conversational input by the selected people.
 

@@ -1,4 +1,4 @@
-# Person-level attention and playback status enter belief; audio permissions stay in perception.
+# Person-level attention enters belief; audio permissions stay in perception.
 name: haru_microphone_context_bridge
 from_domain: 0
 to_domain: 200
@@ -27,11 +27,3 @@ topics:
       durability: transient_local
       history: keep_last
       depth: 1
-
-  /haru2/tts_status:
-    type: haru2_core_msgs/msg/TTSStatus
-    qos:
-      reliability: reliable
-      durability: volatile
-      history: keep_last
-      depth: 10

@@ -165,8 +165,6 @@ def test_microphone_context_bridge_is_profiled_and_reverses_configurable_domains
         'qos': {'reliability': 'reliable', 'durability': 'transient_local', 'history': 'keep_last', 'depth': 10},
     }
     assert reverse['topics']['/haru_agent/microphone_management']['type'] == 'std_msgs/msg/String'
-    assert reverse['topics']['/haru2/tts_status']['type'] == 'haru2_core_msgs/msg/TTSStatus'
-    assert reverse['topics']['/haru2/tts_status']['qos']['durability'] == 'volatile'
     compose = yaml.safe_load((ROOT / 'apps/docker-compose-domain-bridge.yaml').read_text())
     service = compose['services']['microphone-context-bridge']
     assert service['profiles'] == ['demo-microphone-management']
@@ -184,6 +182,23 @@ def test_microphone_context_bridge_is_profiled_and_reverses_configurable_domains
     assert concat.attrib['second'] == ':' and concat.attrib['string_3'] == '{track_person_id}'
     publish = sequence.find("Condition[@ID='PublishAutoStdString']")
     assert publish is not None and publish.attrib['topic_name'] == '/haru_agent/selected_participant'
+
+
+def test_standard_domain_bridge_routes_robot_playback_only_to_perception() -> None:
+    import yaml
+
+    standard = yaml.safe_load((ROOT / 'config/domain_bridge.yaml').read_text())['topics']
+    optional = yaml.safe_load((ROOT / 'config/microphone_context_bridge.yaml').read_text())['topics']
+    for topic, message_type, depth in (
+        ('/haru2/tts_status', 'TTSStatus', 10),
+        ('/haru2/streamed_tts_audio', 'TTSAudioChunk', 25),
+    ):
+        assert standard[topic] == {
+            'type': f'haru2_core_msgs/msg/{message_type}',
+            'reversed': True,
+            'qos': {'reliability': 'reliable', 'durability': 'volatile', 'history': 'keep_last', 'depth': depth},
+        }
+        assert topic not in optional
 
 
 def test_feature_image_overrides_are_opt_in() -> None:
