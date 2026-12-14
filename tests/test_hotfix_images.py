@@ -13,7 +13,7 @@ STRAWBERRY_TTS_IMAGE = (
     "sha256:b821969db29250c0b3cb8ed5800d89222c1ee24cdec70591cc3380d406301daa"
 )
 REASONER_IMAGE = (
-    "ghcr.io/haru-project/haru-agent-reasoner:feature-dynamic_group_gaze"
+    "ghcr.io/haru-project/haru-agent-reasoner:demo-jiyugaoka_deployment"
 )
 STRAWBERRY_TTS_API_IMAGE = (
     "ghcr.io/haru-project/strawberry-tts-api:v0.3.2-cu126"
