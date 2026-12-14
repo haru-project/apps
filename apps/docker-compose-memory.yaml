@@ -16,8 +16,8 @@ services:
       service: common-service
     image: ${AGENT_MEMORY_WEAVIATE_IMAGE:-semitechnologies/weaviate:1.28.0}
     ports:
-      - "${AGENT_MEMORY_WEAVIATE_HTTP_PORT:-8082}:8080"
-      - "${AGENT_MEMORY_WEAVIATE_GRPC_PORT:-50052}:50051"
+      - "127.0.0.1:${AGENT_MEMORY_WEAVIATE_HTTP_PORT:-8082}:8080"
+      - "127.0.0.1:${AGENT_MEMORY_WEAVIATE_GRPC_PORT:-50052}:50051"
     environment:
       QUERY_DEFAULTS_LIMIT: "25"
       AUTHENTICATION_ANONYMOUS_ACCESS_ENABLED: "true"
@@ -50,7 +50,7 @@ services:
       service: common-gpu
     image: ${AGENT_MEMORY_OLLAMA_IMAGE:-ollama/ollama:latest}
     ports:
-      - "${AGENT_MEMORY_OLLAMA_PORT:-11434}:11434"
+      - "127.0.0.1:${AGENT_MEMORY_OLLAMA_PORT:-11434}:11434"
     environment:
       OLLAMA_KEEP_ALIVE: "30m"
       OLLAMA_MAX_LOADED_MODELS: "1"
@@ -110,7 +110,7 @@ services:
     image: ${AGENT_MEMORY_DASHBOARD_IMAGE:-ghcr.io/haru-project/agent-memory-dashboard:latest}
     profiles: ["memory-dashboard"]
     ports:
-      - "${AGENT_MEMORY_DASHBOARD_PORT:-8502}:8500"
+      - "127.0.0.1:${AGENT_MEMORY_DASHBOARD_PORT:-8502}:8500"
     environment:
       WEAVIATE_URL: "http://agent-memory-weaviate:8080"
     depends_on:
