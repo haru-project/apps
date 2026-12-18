@@ -51,7 +51,8 @@ services:
       HARU_PARAM_AUTO_PREFIXES: AZURE_KINECT
       AZURE_KINECT_DEV_AUTOSTART: "true"
       AZURE_KINECT_NAMESPACE: ${HARU_TOPIC_PREFIX:-}/perception/sensor/camera/kinect
-      AZURE_KINECT_TOPIC_PREFIX: ${HARU_TOPIC_PREFIX:-}/perception/sensor/camera/kinect/cam_1
+      AZURE_KINECT_CAMERA_DESIGNATION: ${CALIBRATION_CAMERA_ID:-cam_1}
+      AZURE_KINECT_TOPIC_PREFIX: ${HARU_TOPIC_PREFIX:-}/perception/sensor/camera/kinect/${CALIBRATION_CAMERA_ID:-cam_1}
       AZURE_KINECT_AUDIO_ENABLED: ${AZURE_KINECT_AUDIO_ENABLED:-false}
       AZURE_KINECT_PUBLISH_AUDIO_OPUS: ${AZURE_KINECT_PUBLISH_AUDIO_OPUS:-false}
     network_mode: *network-mode
@@ -79,9 +80,9 @@ services:
       SKELETONS_USE_SIM_TIME: ${PERCEPTION_USE_SIM_TIME:-false}
       SKELETONS_USE_FFMPEG_DECODE_BRIDGE: "false"
       SKELETONS_USE_ZDEPTH_DECODE_BRIDGE: "false"
-      SKELETONS_RGB_TOPIC: ${HARU_TOPIC_PREFIX:-}/perception/sensor/camera/kinect/cam_1/rgb
-      SKELETONS_DEPTH_TOPIC: ${HARU_TOPIC_PREFIX:-}/perception/sensor/camera/kinect/cam_1/depth_to_rgb
-      SKELETONS_CAMERA_INFO_TOPIC: ${HARU_TOPIC_PREFIX:-}/perception/sensor/camera/kinect/cam_1/camera_info
+      SKELETONS_RGB_TOPIC: ${HARU_TOPIC_PREFIX:-}/perception/sensor/camera/kinect/${CALIBRATION_CAMERA_ID:-cam_1}/rgb
+      SKELETONS_DEPTH_TOPIC: ${HARU_TOPIC_PREFIX:-}/perception/sensor/camera/kinect/${CALIBRATION_CAMERA_ID:-cam_1}/depth_to_rgb
+      SKELETONS_CAMERA_INFO_TOPIC: ${HARU_TOPIC_PREFIX:-}/perception/sensor/camera/kinect/${CALIBRATION_CAMERA_ID:-cam_1}/camera_info
       SKELETONS_OUTPUT_TOPIC_SKELETONS: ${HARU_TOPIC_PREFIX:-}/perception/proc/skeletons
     network_mode: *network-mode
     restart: unless-stopped
@@ -105,8 +106,8 @@ services:
       FACES_USE_FFMPEG_DECODE_BRIDGE: "false"
       FACES_DATA_ROOT: /ros/strawberry_ros_faces_module
       FACES_NAMESPACE: ${HARU_TOPIC_PREFIX:-}/perception/proc
-      FACES_RGB_TOPIC: ${HARU_TOPIC_PREFIX:-}/perception/sensor/camera/kinect/cam_1/rgb
-      FACES_CAMERA_INFO_TOPIC: ${HARU_TOPIC_PREFIX:-}/perception/sensor/camera/kinect/cam_1/camera_info
+      FACES_RGB_TOPIC: ${HARU_TOPIC_PREFIX:-}/perception/sensor/camera/kinect/${CALIBRATION_CAMERA_ID:-cam_1}/rgb
+      FACES_CAMERA_INFO_TOPIC: ${HARU_TOPIC_PREFIX:-}/perception/sensor/camera/kinect/${CALIBRATION_CAMERA_ID:-cam_1}/camera_info
     network_mode: *network-mode
     restart: unless-stopped
     volumes:
@@ -115,6 +116,34 @@ services:
         target: /ros/strawberry_ros_faces_module
     <<: *common-ros
     deploy: *gpu-reservations
+
+  # Optional processing only. Kinect and Belief own acquisition and accepted transforms.
+  calibration:
+    profiles: ["calibration"]
+    image: ${CALIBRATION_IMAGE:-haru-project/strawberry-ros-calibration:local}
+    command:
+      - ros2
+      - launch
+      - strawberry_ros_calibration
+      - calibration.launch.py
+      - mode:=${CALIBRATION_MODE:-observe}
+      - camera_id:=${CALIBRATION_CAMERA_ID:-cam_1}
+      - config_file:=${CALIBRATION_CONFIG_FILE:-/ros/haru_perception_data/calibration.yaml}
+      - use_sim_time:=${PERCEPTION_USE_SIM_TIME:-false}
+    env_file:
+      - ../envs/perception.env
+    environment:
+      <<: *perception-domain-env
+      HARU_TOPIC_PREFIX: ${HARU_TOPIC_PREFIX:-}
+      ROS_HOME: /ros/haru_perception_data
+    network_mode: *network-mode
+    restart: unless-stopped
+    volumes:
+      - type: bind
+        source: ${HARU_ENVIRONMENT_DATA:-../data/perception}
+        target: /ros/haru_perception_data
+    <<: *common-ros
+
   # Belief authority (default perception fusion output)
   belief:
     image: ${HARU_BELIEF_IMAGE:-ghcr.io/haru-project/haru-belief:demo-jiyugaoka_deployment}
@@ -125,6 +154,10 @@ services:
       HARU_TOPIC_PREFIX: ${HARU_TOPIC_PREFIX:-}
       HARU_PARAM_AUTO_PREFIXES: HARU_BELIEF
       HARU_BELIEF_DEV_AUTOSTART: "true"
+      HARU_BELIEF_CALIBRATION_CAMERA_ID: ${CALIBRATION_CAMERA_ID:-cam_1}
+      HARU_BELIEF_ROBOT_ID: ${HARU_BELIEF_ROBOT_ID:-}
+      HARU_BELIEF_WORLD_CALIBRATION_ENABLED: ${HARU_BELIEF_WORLD_CALIBRATION_ENABLED:-false}
+      HARU_BELIEF_CALIBRATION_WIZARD: ${HARU_BELIEF_CALIBRATION_WIZARD:-false}
       HARU_BELIEF_USE_SIM_TIME: ${PERCEPTION_USE_SIM_TIME:-false}
       HARU_BELIEF_NAMESPACE: ${HARU_TOPIC_PREFIX:-}/perception/fusion
       ROS_HOME: /ros/haru_perception_data
@@ -132,7 +165,7 @@ services:
     restart: unless-stopped
     volumes:
       - type: bind
-        source: ../data/perception
+        source: ${HARU_ENVIRONMENT_DATA:-../data/perception}
         target: /ros/haru_perception_data
       - *common-dev
     <<: *common-ros
@@ -144,6 +177,7 @@ services:
       - ../envs/perception.env
     environment:
       <<: *perception-domain-env
+      HARU_TOPIC_PREFIX: ${HARU_TOPIC_PREFIX:-}
       HARU_VIZ_DEV_AUTOSTART: "true"
       HARU_VIZ_REPO_ROOT: ${HARU_VIZ_REPO_ROOT:-/workspace/haru-viz}
       HARU_VIZ_UI_HOST: ${HARU_VIZ_UI_HOST:-0.0.0.0}

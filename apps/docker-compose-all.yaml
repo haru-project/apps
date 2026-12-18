@@ -32,6 +32,12 @@ services:
       service: skeletons
     profiles: ["physical"]
 
+  calibration:
+    extends:
+      file: docker-compose-perception.yaml
+      service: calibration
+    profiles: ["calibration"]
+
   belief:
     extends:
       file: docker-compose-perception.yaml

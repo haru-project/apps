@@ -331,6 +331,36 @@ ROS_DOMAIN_ID=${HARU_PERCEPTION_ROS_DOMAIN_ID:-200} ros2 topic echo --once /perc
 
 The first command should produce no matches.
 
+### Optional world calibration
+
+The `calibration` profile adds a ROS 2 processor to the perception or all-in-one stack. Without this profile, the stack keeps its existing manual placement workflow. Use compatible Kinect, Belief and Viz images with the new interfaces. Set `CALIBRATION_IMAGE` to your tested image. The fallback tag `haru-project/strawberry-ros-calibration:local` is a local build target.
+
+For a guided deployment use the calibration profile with `CALIBRATION_MODE=wizard`, `CALIBRATION_CONFIG_FILE=package`, `HARU_BELIEF_CALIBRATION_WIZARD=true` and `HARU_BELIEF_WORLD_CALIBRATION_ENABLED=false`. The package defaults provide the marker IDs. In Haru Viz open **Environment Controls → Set up calibration**. Preview keeps the manual environment active. The following instructions cover the separate file-based modes.
+
+Start with a copy of the deployment data. Set `HARU_ENVIRONMENT_DATA` to its absolute path. Place the measured configuration in `calibration.yaml` there, using the package example as a template. Measure the foot marker mount and marker sizes before accepting a pose. Belief and calibration share this directory as `/ros/haru_perception_data`. Set `HARU_BELIEF_ROBOT_ID` for the active robot. Set `CALIBRATION_CAMERA_ID` for a nondefault camera name and `HARU_TOPIC_PREFIX` for the deployment, for example `/lab`. Use the same shell and environment variables throughout each trial.
+
+Inspect the resolved configuration first. Then run the observation trial with automatic room updates disabled.
+
+```bash
+bash scripts/compose.sh perception --profile calibration config --services
+CALIBRATION_MODE=observe HARU_BELIEF_WORLD_CALIBRATION_ENABLED=false \
+  bash scripts/compose.sh perception --profile calibration up -d
+```
+
+Validate `/perception/proc/calibration/candidates` against the independent survey. For an approved test room, enable both measurements and Belief updates together.
+
+```bash
+CALIBRATION_MODE=automatic HARU_BELIEF_WORLD_CALIBRATION_ENABLED=true \
+  bash scripts/compose.sh perception --profile calibration up -d
+```
+
+To return to manual placement, stop calibration and restart Belief with automatic updates disabled. Keep the unmodified original data available. For a replay, use a separate `HARU_ENVIRONMENT_DATA` path and ROS domain. Leave the live sensor stopped.
+
+```bash
+bash scripts/compose.sh perception --profile calibration stop calibration
+HARU_BELIEF_WORLD_CALIBRATION_ENABLED=false bash scripts/compose.sh perception up -d belief
+```
+
 ### Perception recording
 
 Recording and playback are managed by the `viz` service. Use the recorder
